@@ -5,7 +5,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'plus.unsplash.com' },
     ],
-    unoptimized: true
+    unoptimized: true,
   },
 };
 module.exports = nextConfig;

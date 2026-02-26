@@ -3,38 +3,27 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { 
-  Gem, 
-  Earring, 
-  Link as LinkIcon, 
-  TrendingUp, 
-  MapPin, 
-  Sparkles, 
-  Calendar, 
-  Heart, 
-  Instagram, 
-  Phone, 
-  Mail, 
-  ArrowRight, 
-  Menu, 
-  X,
-  ImageOff,
-  Star,
-  CheckCircle2
+  Crown, Gem, Sparkles, Tag, MapPin, Handshake, 
+  Clock, Phone, Mail, Instagram, Menu, X, 
+  ArrowRight, ImageOff, ChevronRight, MessageSquare
 } from 'lucide-react';
 
 // --- Components ---
 
-const useScrollReveal = () => {
+const useScrollReveal = (threshold = 0.1) => {
   const ref = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
-      { threshold: 0.1 }
+      { threshold }
     );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+    const currentRef = ref.current;
+    if (currentRef) observer.observe(currentRef);
+    return () => { if (currentRef) observer.unobserve(currentRef); };
+  }, [threshold]);
+
   return { ref, isVisible };
 };
 
@@ -43,7 +32,7 @@ function SafeImage({ src, alt, fill, width, height, className, priority }: any) 
   if (error) {
     return (
       <div className={`flex items-center justify-center bg-zinc-900 ${className}`}>
-        <ImageOff size={24} className="text-white/20" />
+        <ImageOff size={24} className="text-zinc-700" />
       </div>
     );
   }
@@ -61,9 +50,70 @@ function SafeImage({ src, alt, fill, width, height, className, priority }: any) 
   );
 }
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
+// --- Data ---
+
+const brand = {
+  name: "FabJewels",
+  tagline: "High Fashion Jewelry, Redefined",
+  description: "FabJewels is an emerging Nigerian jewelry brand specializing in exquisite, high-fashion pieces and quality Zirconia jewelry. We cater to fashion-forward women in Lagos and across Nigeria who seek luxury aesthetics and elegant designs at an accessible price point.",
+  region: "Nigeria",
+  currency: "₦"
+};
+
+const products = [
+  { 
+    name: "Statement Necklace", 
+    description: "A bold, intricately designed centerpiece necklace perfect for formal events.", 
+    price: "₦25,000", 
+    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80",
+    icon: Crown 
+  },
+  { 
+    name: "Zirconia Studs", 
+    description: "Classic, brilliant-cut Zirconia earrings offering maximum sparkle for daily wear.", 
+    price: "₦8,500", 
+    image: "https://images.unsplash.com/photo-1635767790021-951e61bbda98?auto=format&fit=crop&w=800&q=80",
+    icon: Gem 
+  },
+  { 
+    name: "Luxury Cuff Bracelet", 
+    description: "A heavy, elegant gold-tone cuff with minimalist detailing.", 
+    price: "₦18,000", 
+    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80",
+    icon: Sparkles 
+  }
+];
+
+const features = [
+  {
+    title: "Accessible Luxury",
+    description: "High-fashion designs without the inaccessible luxury price tag.",
+    icon: Tag
+  },
+  {
+    title: "Lagos Craftsmanship",
+    description: "Proudly based in Lagos, understanding and serving the Nigerian fashion pulse.",
+    icon: MapPin
+  },
+  {
+    title: "Bold Elegance",
+    description: "Pieces designed to be noticed, blending modern trends with timeless sophistication.",
+    icon: Handshake
+  }
+];
+
+const stats = [
+  { number: "6", label: "New Collections/Year", icon: Sparkles },
+  { number: "10am - 6pm", label: "Business Hours", icon: Clock },
+  { number: "Lekki, Lagos", label: "Base Location", icon: MapPin }
+];
+
+// --- Page Sections ---
+
+export default function FabJewelsWebsite() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [formSubmitted, setFormSubmitted] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -71,440 +121,359 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    if (menuOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'unset';
-  }, [menuOpen]);
+  const { ref: heroRef, isVisible: heroVisible } = useScrollReveal();
+  const { ref: aboutRef, isVisible: aboutVisible } = useScrollReveal();
+  const { ref: productsRef, isVisible: productsVisible } = useScrollReveal();
+  const { ref: featuresRef, isVisible: featuresVisible } = useScrollReveal();
+  const { ref: contactRef, isVisible: contactVisible } = useScrollReveal();
 
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${
-      scrolled ? 'bg-secondary/95 backdrop-blur-md py-4 shadow-xl' : 'bg-transparent py-6'
-    }`}>
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <a href="#home" className="text-2xl font-heading font-bold tracking-widest text-primary">
-          FABJEWELS
-        </a>
-
-        <div className="hidden md:flex items-center gap-10">
-          {['Home', 'Shop', 'Contact'].map((link) => (
-            <a 
-              key={link} 
-              href={`#${link.toLowerCase() === 'home' ? 'home' : link.toLowerCase()}`}
-              className="text-sm font-medium tracking-widest hover:text-primary transition-colors"
-            >
-              {link.toUpperCase()}
-            </a>
-          ))}
-          <a 
-            href="https://wa.me/2349162436228" 
-            target="_blank"
-            className="bg-primary text-secondary px-6 py-2.5 rounded-full text-xs font-bold hover:brightness-110 transition-all shadow-lg shadow-primary/20"
-          >
-            HOLLA AT US
+    <main className="relative bg-primary overflow-x-hidden">
+      
+      {/* Navbar Pattern H3 */}
+      <nav className={`fixed top-0 w-full z-50 transition-all duration-500 px-6 py-4 ${
+        scrolled ? 'bg-black/95 backdrop-blur-md border-b border-white/10' : 'bg-transparent'
+      }`}>
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <a href="#" className="font-heading text-3xl font-bold tracking-tighter text-white">
+            FAB<span className="text-secondary">JEWELS</span>
           </a>
+
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center gap-10">
+            {['Home', 'About', 'Shop', 'Contact'].map((item) => (
+              <a 
+                key={item} 
+                href={`#${item.toLowerCase()}`} 
+                className="text-sm font-medium tracking-widest uppercase hover:text-secondary transition-colors"
+              >
+                {item}
+              </a>
+            ))}
+            <a 
+              href="#contact" 
+              className="bg-secondary text-black px-6 py-2.5 rounded-full font-bold text-sm tracking-tight hover:scale-105 transition-all"
+            >
+              HOLLA AT US
+            </a>
+          </div>
+
+          {/* Mobile Toggle */}
+          <button className="md:hidden text-white" onClick={() => setMenuOpen(true)}>
+            <Menu size={28} />
+          </button>
         </div>
+      </nav>
 
-        <button className="md:hidden text-white" onClick={() => setMenuOpen(true)}>
-          <Menu size={28} />
-        </button>
-      </div>
-
-      {/* Mobile Sidebar */}
-      <div className={`fixed inset-0 z-50 transition-all duration-500 ${menuOpen ? 'visible' : 'invisible'}`}>
-        <div 
-          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${menuOpen ? 'opacity-100' : 'opacity-0'}`} 
-          onClick={() => setMenuOpen(false)}
-        />
-        <div className={`absolute right-0 top-0 h-full w-[80%] bg-secondary shadow-2xl transition-transform duration-500 flex flex-col p-10 ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-          <button className="self-end text-white mb-10" onClick={() => setMenuOpen(false)}>
+      {/* Mobile Menu */}
+      <div className={`fixed inset-0 z-[100] transition-all duration-500 ${menuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={() => setMenuOpen(false)} />
+        <div className={`absolute right-0 top-0 h-full w-[80%] bg-primary p-10 border-l border-white/10 flex flex-col transition-transform duration-500 ${
+          menuOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}>
+          <button className="self-end text-white mb-12" onClick={() => setMenuOpen(false)}>
             <X size={32} />
           </button>
           <div className="flex flex-col gap-8">
-            {['Home', 'Shop', 'Contact'].map((link) => (
+            {['Home', 'About', 'Shop', 'Contact'].map((item) => (
               <a 
-                key={link} 
-                href={`#${link.toLowerCase() === 'home' ? 'home' : link.toLowerCase()}`}
+                key={item} 
+                href={`#${item.toLowerCase()}`} 
+                className="font-heading text-4xl text-white hover:text-secondary"
                 onClick={() => setMenuOpen(false)}
-                className="text-2xl font-heading font-medium tracking-wide text-white"
               >
-                {link}
+                {item}
               </a>
             ))}
-            <hr className="border-white/10 my-4" />
-            <a 
-              href="https://wa.me/2349162436228"
-              className="bg-primary text-secondary text-center py-4 rounded-xl font-bold tracking-widest"
-            >
-              ORDER VIA WHATSAPP
-            </a>
+          </div>
+          <div className="mt-auto">
+            <p className="text-secondary font-bold mb-4">CONNECT WITH US</p>
+            <div className="flex gap-4">
+              <a href="https://instagram.com/fabjewels_official" target="_blank" className="p-3 bg-white/5 rounded-full hover:bg-secondary hover:text-black transition-colors">
+                <Instagram size={24} />
+              </a>
+              <a href="https://wa.me/2349162436228" target="_blank" className="p-3 bg-white/5 rounded-full hover:bg-secondary hover:text-black transition-colors">
+                <MessageSquare size={24} />
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    </nav>
-  );
-};
 
-export default function LandingPage() {
-  const [formStatus, setFormStatus] = useState<'idle' | 'success'>('idle');
-
-  // --- Hero Data ---
-  const heroRef = useScrollReveal();
-
-  // --- Products Data ---
-  const products = [
-    {
-      name: "Signature Statement Necklace",
-      description: "A bold, hand-crafted necklace featuring oversized faux diamonds set in 18k gold plating. Perfect for gala nights.",
-      price: "₦18,500",
-      image: "https://images.unsplash.com/photo-1599643411210-2c307681ef5f?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      name: "Classic Zirconia Studs",
-      description: "Everyday elegance with brilliant-cut Zirconia stones set in a solid silver base. Timeless and versatile.",
-      price: "₦7,200",
-      image: "https://images.unsplash.com/photo-1535633560755-1b12eba7d43e?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      name: "Lekki Link Bracelet",
-      description: "A thick, sculptural bracelet inspired by modern architecture, plated in rich gold. A Lagos power piece.",
-      price: "₦11,900",
-      image: "https://images.unsplash.com/photo-1611591827211-14b3b3a62002?auto=format&fit=crop&w=800&q=80"
-    }
-  ];
-
-  // --- Features Data ---
-  const features = [
-    {
-      title: "Attainable Aspiration",
-      description: "Experience the look and feel of luxury jewelry without the heritage price tag.",
-      icon: <TrendingUp className="text-primary" size={28} />
-    },
-    {
-      title: "Lagos-First Service",
-      description: "Dedicated pickup and rapid delivery options for customers within the Lekki-Ajah corridor.",
-      icon: <MapPin className="text-primary" size={28} />
-    },
-    {
-      title: "Quality Assurance",
-      description: "All pieces are plated with tarnish-resistant materials and feature high-grade, ethically sourced simulants.",
-      icon: <Sparkles className="text-primary" size={28} />
-    }
-  ];
-
-  // --- Stats Data ---
-  const stats = [
-    { number: "50+", label: "Unique Designs", icon: <Sparkles size={20} /> },
-    { number: "2023", label: "Founded", icon: <Calendar size={20} /> },
-    { number: "98%", label: "Satisfaction", icon: <Heart size={20} /> }
-  ];
-
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormStatus('success');
-    setTimeout(() => setFormStatus('idle'), 5000);
-  };
-
-  return (
-    <main className="bg-secondary">
-      <Navbar />
-
-      {/* HERO SECTION - Pattern HR-B */}
+      {/* Hero Section Pattern HR-C */}
       <section 
-        id="home" 
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        id="home"
+        ref={heroRef}
+        className="min-h-screen grid md:grid-cols-2 items-center bg-primary pt-20 md:pt-0"
       >
-        <SafeImage 
-          src="https://images.unsplash.com/photo-1515562141513-262170344ed2?auto=format&fit=crop&w=1920&q=80"
-          alt="High Fashion Jewelry background"
-          fill
-          priority
-          className="object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-secondary/80 via-secondary/40 to-secondary" />
-        
-        <div 
-          ref={heroRef.ref}
-          className={`relative z-10 text-center px-6 transition-all duration-1000 ${
-            heroRef.isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-10 scale-95'
-          }`}
-        >
-          <h1 className="text-5xl md:text-8xl font-heading font-bold text-white leading-tight tracking-tight max-w-5xl mx-auto">
-            High Fashion Jewelry, <span className="text-primary italic">Redefined.</span>
+        <div className={`px-8 md:px-20 py-20 transition-all duration-1000 ${
+          heroVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-20'
+        }`}>
+          <span className="text-secondary font-mono tracking-widest text-sm mb-4 block">LAGOS, NIGERIA — EST. 2024</span>
+          <h1 className="font-heading text-6xl md:text-8xl font-bold leading-[0.9] text-white tracking-tighter mb-8">
+            High Fashion <br /> Jewelry, <span className="text-secondary italic">Redefined.</span>
           </h1>
-          <p className="mt-8 text-lg md:text-2xl text-accent/80 font-light max-w-2xl mx-auto">
-            Shop the latest statement pieces curated for the bold Nigerian style icon. Accessible luxury for the modern woman.
+          <p className="text-zinc-400 text-lg md:text-xl max-w-lg mb-10 leading-relaxed">
+            Discover pieces that speak volumes. Exclusive elegance and brilliant zirconia designs, tailored for the modern Nigerian woman.
           </p>
-          <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-6">
+          <div className="flex flex-wrap gap-4">
             <a 
               href="#products" 
-              className="w-full sm:w-auto bg-primary text-secondary px-10 py-5 rounded-full font-bold text-lg hover:brightness-110 transition-all hover:scale-105 shadow-2xl shadow-primary/30 flex items-center justify-center gap-3"
+              className="bg-secondary text-black px-10 py-4 font-bold rounded-full hover:brightness-110 transition-all flex items-center gap-2"
             >
-              SHOP NEW ARRIVALS <ArrowRight size={20} />
-            </a>
-            <a 
-              href="#contact" 
-              className="w-full sm:w-auto border border-white/30 backdrop-blur-md text-white px-10 py-5 rounded-full font-bold text-lg hover:bg-white hover:text-secondary transition-all"
-            >
-              VISIT SHOWROOM
+              SHOP THE COLLECTION <ArrowRight size={20} />
             </a>
           </div>
         </div>
-
-        {/* Floating elements for depth */}
-        <div className="absolute top-1/4 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px] animate-float" />
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-primary/5 rounded-full blur-[120px] animate-float" style={{ animationDelay: '2s' }} />
+        <div className={`relative h-full min-h-[500px] overflow-hidden transition-all duration-1000 delay-300 ${
+          heroVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-20'
+        }`}>
+          <SafeImage 
+            src="https://images.unsplash.com/photo-1515562141531-1e247e5947d7?auto=format&fit=crop&w=1200&q=80"
+            alt="Jewelry Showcase"
+            fill
+            priority
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-transparent to-transparent hidden md:block" />
+          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-primary to-transparent md:hidden" />
+        </div>
       </section>
 
-      {/* MARQUEE SECTION - Pattern A6 */}
-      <div className="relative py-6 bg-primary overflow-hidden shadow-2xl z-20">
-        <div className="flex whitespace-nowrap animate-marquee">
-          {[...Array(10)].map((_, i) => (
-            <div key={i} className="flex items-center gap-8 mx-4">
-              <span className="text-secondary font-black text-sm md:text-lg tracking-widest uppercase flex items-center gap-3">
-                <Sparkles size={20} /> Business Hours: Mon - Sat, 10am - 6pm
-              </span>
-              <span className="text-secondary font-black text-sm md:text-lg tracking-widest uppercase flex items-center gap-3">
-                <Sparkles size={20} /> Free shipping on all orders over ₦25,000
-              </span>
+      {/* About Section */}
+      <section id="about" ref={aboutRef} className="py-24 px-6 md:px-20 bg-zinc-950">
+        <div className="max-w-7xl mx-auto">
+          <div className={`grid md:grid-cols-2 gap-20 items-center transition-all duration-1000 ${
+            aboutVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          }`}>
+            <div className="relative group">
+              <div className="absolute -inset-4 bg-secondary/20 rounded-2xl blur-2xl group-hover:bg-secondary/30 transition-all" />
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10">
+                <SafeImage 
+                  src="https://images.unsplash.com/photo-1535633302738-472014227912?auto=format&fit=crop&w=800&q=80"
+                  alt="Our Vision"
+                  fill
+                  className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                />
+              </div>
+              <div className="absolute -bottom-6 -right-6 bg-secondary p-8 rounded-2xl hidden lg:block animate-float">
+                <Crown size={40} className="text-black" />
+              </div>
+            </div>
+            <div>
+              <h2 className="font-heading text-5xl md:text-6xl font-bold mb-8 text-white">Our Vision</h2>
+              <p className="text-zinc-400 text-lg leading-relaxed mb-12">
+                FabJewels was founded on the belief that true elegance should be attainable. We meticulously source and design our collections to offer Nigerian women the finest aesthetic experience, ensuring every piece from our High Fashion line to our brilliant Zirconia selection elevates your style game.
+              </p>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                {stats.map((stat, idx) => (
+                  <div 
+                    key={idx} 
+                    className="p-6 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all"
+                    style={{ transitionDelay: `${idx * 150}ms` }}
+                  >
+                    <div className="text-secondary mb-4">
+                      {React.createElement(stat.icon, { size: 24 })}
+                    </div>
+                    <div className="text-2xl font-bold text-white mb-1 font-heading">{stat.number}</div>
+                    <div className="text-zinc-500 text-xs uppercase tracking-widest">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Products Section Grid 3 */}
+      <section id="products" ref={productsRef} className="py-24 px-6 md:px-20 bg-black">
+        <div className="max-w-7xl mx-auto text-center mb-16">
+          <h2 className={`font-heading text-5xl md:text-6xl font-bold mb-4 transition-all duration-1000 ${
+            productsVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}>
+            Signature Collections
+          </h2>
+          <p className="text-zinc-500 text-lg">From dazzling zirconia to show-stopping high fashion pieces.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {products.map((product, idx) => (
+            <div 
+              key={idx} 
+              className={`group relative transition-all duration-1000 ${
+                productsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'
+              }`}
+              style={{ transitionDelay: `${idx * 200}ms` }}
+            >
+              <div className="relative aspect-[4/5] mb-6 overflow-hidden rounded-2xl border border-white/10">
+                <SafeImage 
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute bottom-6 left-6 right-6 translate-y-10 group-hover:translate-y-0 transition-transform duration-500 opacity-0 group-hover:opacity-100">
+                  <a href="#contact" className="w-full block text-center bg-white text-black py-3 rounded-full font-bold hover:bg-secondary hover:text-black transition-colors">
+                    ORDER NOW
+                  </a>
+                </div>
+              </div>
+              <div className="text-center md:text-left">
+                <h3 className="font-heading text-2xl font-bold text-white mb-2">{product.name}</h3>
+                <p className="text-zinc-500 text-sm mb-4 line-clamp-2">{product.description}</p>
+                <p className="text-secondary font-bold text-xl">{product.price}</p>
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* FEATURES SECTION */}
-      <section id="features" className="py-24 px-6 bg-secondary relative overflow-hidden">
+      {/* Features Section */}
+      <section id="features" ref={featuresRef} className="py-24 px-6 md:px-20 bg-zinc-950 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-[100px]" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/5 rounded-full blur-[100px]" />
+        
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-6xl font-heading font-bold mb-6 text-white">Why Choose FabJewels?</h2>
-            <p className="text-primary font-medium tracking-[0.2em] uppercase text-sm">Luxury look, smarter investment.</p>
+          <div className="text-center mb-16">
+            <h2 className="font-heading text-5xl font-bold mb-4">Why FabJewels?</h2>
+            <p className="text-zinc-500">The details that make our jewelry exceptional.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, idx) => {
-              const { ref, isVisible } = useScrollReveal();
-              return (
-                <div 
-                  key={idx}
-                  ref={ref}
-                  style={{ transitionDelay: `${idx * 200}ms` }}
-                  className={`p-10 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/50 transition-all duration-500 group transform ${
-                    isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-                  }`}
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-primary transition-all duration-500">
-                    <div className="group-hover:text-secondary transition-colors duration-500">
-                      {feature.icon}
-                    </div>
-                  </div>
-                  <h3 className="text-2xl font-heading font-bold mb-4 text-white">{feature.title}</h3>
-                  <p className="text-accent/60 leading-relaxed">{feature.description}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {features.map((feature, idx) => (
+              <div 
+                key={idx} 
+                className={`flex flex-col items-center text-center p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-secondary/30 transition-all group ${
+                  featuresVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+                }`}
+                style={{ transitionDelay: `${idx * 150}ms` }}
+              >
+                <div className="w-20 h-20 rounded-full bg-secondary/10 flex items-center justify-center mb-6 group-hover:bg-secondary transition-all">
+                  <feature.icon size={32} className="text-secondary group-hover:text-black transition-colors" />
                 </div>
-              );
-            })}
+                <h3 className="text-2xl font-bold mb-4 font-heading">{feature.title}</h3>
+                <p className="text-zinc-400 leading-relaxed">{feature.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* PRODUCTS SECTION */}
-      <section id="products" className="py-24 px-6 bg-zinc-950">
+      {/* Contact Section C2 */}
+      <section id="contact" ref={contactRef} className="py-24 px-6 md:px-20 bg-black">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <h2 className="text-4xl md:text-6xl font-heading font-bold text-white mb-4">Signature Collections</h2>
-              <p className="text-accent/50 text-lg max-w-xl">From essential Zirconia to show-stopping statement pieces designed for Lagos elite.</p>
-            </div>
-            <a href="#contact" className="text-primary font-bold flex items-center gap-2 hover:gap-4 transition-all">
-              VIEW ALL PIECES <ArrowRight size={20} />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {products.map((product, idx) => {
-              const { ref, isVisible } = useScrollReveal();
-              return (
-                <div 
-                  key={idx}
-                  ref={ref}
-                  className={`group bg-secondary/40 rounded-[2rem] overflow-hidden border border-white/5 transition-all duration-700 ${
-                    isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
-                  }`}
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <SafeImage 
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-700"
-                    />
-                    <div className="absolute top-6 right-6">
-                      <div className="bg-primary text-secondary px-4 py-1.5 rounded-full text-sm font-bold shadow-xl">
-                        {product.price}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-8">
-                    <h3 className="text-2xl font-heading font-bold text-white mb-3">{product.name}</h3>
-                    <p className="text-accent/50 text-sm line-clamp-2 mb-8">{product.description}</p>
-                    <a 
-                      href="#contact" 
-                      className="w-full bg-white/5 hover:bg-primary hover:text-secondary border border-white/10 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2"
-                    >
-                      ORDER NOW
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ABOUT SECTION */}
-      <section id="about" className="py-24 px-6 bg-secondary relative overflow-hidden">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-          <div className="relative">
-            <div className="relative z-10 aspect-square rounded-[3rem] overflow-hidden border-8 border-primary/20">
-              <SafeImage 
-                src="https://images.unsplash.com/photo-1576426863848-c21f53c60b19?auto=format&fit=crop&w=1000&q=80"
-                alt="Jewelry Story"
-                fill
-                className="object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-primary rounded-3xl -z-0 hidden md:block" />
-            <div className="absolute -top-10 -left-10 w-48 h-48 border-2 border-primary rounded-3xl -z-0 hidden md:block" />
-          </div>
-
-          <div>
-            <span className="text-primary font-bold tracking-widest uppercase text-sm mb-4 block">Our Story</span>
-            <h2 className="text-4xl md:text-6xl font-heading font-bold text-white mb-8">The FabJewels Experience</h2>
-            <p className="text-accent/70 text-lg leading-relaxed mb-10">
-              FabJewels was founded on the belief that every Nigerian woman deserves to accessorize with confidence and opulence. We bridge the gap between high fashion runway looks and wearable luxury for your everyday life.
-            </p>
-
-            <div className="grid grid-cols-3 gap-6">
-              {stats.map((stat, i) => (
-                <div key={i} className="text-center md:text-left">
-                  <div className="text-primary mb-2 flex justify-center md:justify-start">
-                    {stat.icon}
-                  </div>
-                  <div className="text-3xl font-heading font-bold text-white mb-1">{stat.number}</div>
-                  <div className="text-accent/40 text-xs uppercase tracking-widest">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-
-            <a 
-              href="#contact" 
-              className="mt-12 inline-flex items-center gap-3 bg-white text-secondary px-8 py-4 rounded-full font-bold hover:bg-primary transition-all group"
-            >
-              LEARN MORE <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* CONTACT SECTION - Pattern C1 */}
-      <section id="contact" className="py-24 px-6 bg-zinc-950 relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16">
-            <div>
-              <h2 className="text-4xl md:text-6xl font-heading font-bold text-white mb-8 leading-tight">
-                Get In Touch <br /><span className="text-primary italic">or Visit Us</span>
-              </h2>
+          <div className={`bg-zinc-900 rounded-[3rem] overflow-hidden grid lg:grid-cols-2 shadow-2xl transition-all duration-1000 ${
+            contactVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'
+          }`}>
+            {/* Info Side */}
+            <div className="p-10 md:p-20 bg-secondary text-black">
+              <h2 className="font-heading text-5xl md:text-6xl font-bold mb-8">Let&apos;s Sparkle</h2>
+              <p className="text-black/70 text-lg mb-12">
+                Questions about a collection? Want to place a sharp delivery order in Lagos? We&apos;re here to help you shine.
+              </p>
               
-              <div className="space-y-8 mt-12">
-                <div className="flex gap-6 items-start">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                    <MapPin className="text-primary" />
+              <div className="space-y-8">
+                <div className="flex items-center gap-6">
+                  <div className="w-12 h-12 bg-black/10 rounded-full flex items-center justify-center">
+                    <Phone size={24} />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold text-white mb-1">Our Showroom</h4>
-                    <p className="text-accent/50">1 Chris Akinro, Agungi Road, Lekki, Lagos</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-black/50">WhatsApp Us</p>
+                    <a href="https://wa.me/2349162436228" className="text-xl font-bold hover:underline">09162436228</a>
                   </div>
                 </div>
-
-                <div className="flex gap-6 items-start">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                    <Phone className="text-primary" />
+                <div className="flex items-center gap-6">
+                  <div className="w-12 h-12 bg-black/10 rounded-full flex items-center justify-center">
+                    <Mail size={24} />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold text-white mb-1">WhatsApp Us</h4>
-                    <p className="text-accent/50">09162436228</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-black/50">Email Us</p>
+                    <a href="mailto:fab_jewels013@yahoo.com" className="text-xl font-bold hover:underline">fab_jewels013@yahoo.com</a>
                   </div>
                 </div>
-
-                <div className="flex gap-6 items-start">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                    <Mail className="text-primary" />
+                <div className="flex items-center gap-6">
+                  <div className="w-12 h-12 bg-black/10 rounded-full flex items-center justify-center">
+                    <MapPin size={24} />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold text-white mb-1">Email Support</h4>
-                    <p className="text-accent/50">fab_jewels013@yahoo.com</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-black/50">Visit Our Base</p>
+                    <p className="text-xl font-bold">1 Chris Akinro, Agungi Road, Lekki, Lagos</p>
                   </div>
                 </div>
-              </div>
-
-              <div className="mt-12 p-8 rounded-[2rem] bg-primary/10 border border-primary/20">
-                <p className="text-primary font-bold italic text-lg mb-2">SHARP DELIVERY SERVICE</p>
-                <p className="text-accent/60">Fastest delivery within the Lekki-Ajah axis. Same-day available for stock items ordered before 12pm.</p>
               </div>
             </div>
 
-            <div className="bg-secondary p-8 md:p-12 rounded-[3rem] border border-white/10 shadow-2xl relative">
-              {formStatus === 'success' ? (
-                <div className="h-full flex flex-col items-center justify-center text-center animate-scaleIn">
-                  <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mb-6">
-                    <CheckCircle2 size={48} className="text-primary" />
+            {/* Form Side */}
+            <div className="p-10 md:p-20 relative">
+              {formSubmitted ? (
+                <div className="h-full flex flex-col items-center justify-center text-center animate-fadeIn">
+                  <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mb-6">
+                    <Sparkles size={40} className="text-black" />
                   </div>
-                  <h3 className="text-3xl font-heading font-bold text-white mb-4">Message Sent!</h3>
-                  <p className="text-accent/60">Our team will holla at you within 24 hours.</p>
+                  <h3 className="text-3xl font-bold mb-4">Message Sent!</h3>
+                  <p className="text-zinc-400">Thank you for reaching out. A jewelry consultant will Holla at you shortly.</p>
+                  <button 
+                    onClick={() => setFormSubmitted(false)}
+                    className="mt-8 text-secondary font-bold underline"
+                  >
+                    Send another message
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-6">
+                <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); setFormSubmitted(true); }}>
                   <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-widest text-accent/40">Full Name</label>
+                    <div>
+                      <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Full Name</label>
                       <input 
-                        required
                         type="text" 
-                        placeholder="Adaobi Okoro" 
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all"
+                        required
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-secondary transition-colors"
+                        placeholder="Adaobi Okafor"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-widest text-accent/40">Phone Number</label>
+                    <div>
+                      <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Phone Number</label>
                       <input 
-                        required
                         type="tel" 
-                        placeholder="080 000 0000" 
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all"
+                        required
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-secondary transition-colors"
+                        placeholder="080 000 0000"
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-accent/40">Email Address</label>
+                  <div>
+                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Email Address</label>
                     <input 
-                      required
                       type="email" 
-                      placeholder="ada@example.com" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all"
+                      required
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-secondary transition-colors"
+                      placeholder="hello@example.com"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-accent/40">How can we help?</label>
+                  <div>
+                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Inquiry Type</label>
+                    <select className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-secondary transition-colors appearance-none">
+                      <option className="bg-zinc-900">General Inquiry</option>
+                      <option className="bg-zinc-900">Place Order</option>
+                      <option className="bg-zinc-900">Bulk/Wholesale</option>
+                      <option className="bg-zinc-900">Custom Design</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Message</label>
                     <textarea 
                       required
-                      rows={4} 
-                      placeholder="I'm interested in the Signature Necklace..." 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all resize-none"
-                    ></textarea>
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-secondary transition-colors h-32"
+                      placeholder="Tell us about the piece you're interested in..."
+                    />
                   </div>
                   <button 
-                    type="submit" 
-                    className="w-full bg-primary text-secondary font-bold py-5 rounded-xl hover:brightness-110 transition-all text-lg shadow-xl shadow-primary/20"
+                    type="submit"
+                    className="w-full bg-secondary text-black font-bold py-5 rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2"
                   >
-                    SEND MESSAGE
+                    SEND INQUIRY <ChevronRight size={20} />
                   </button>
                 </form>
               )}
@@ -513,58 +482,66 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FOOTER - Pattern F1 */}
-      <footer className="py-20 px-6 bg-secondary border-t border-white/5">
+      {/* Footer Pattern F1 */}
+      <footer className="bg-primary pt-24 pb-12 px-6 md:px-20 border-t border-white/5">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-16">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">
             <div className="col-span-2 md:col-span-1">
-              <a href="#home" className="text-3xl font-heading font-bold text-primary mb-6 block">FABJEWELS</a>
-              <p className="text-accent/40 text-sm leading-relaxed max-w-xs">
-                Redefining accessible luxury for the modern Nigerian woman since 2023. Based in Lekki, Lagos.
+              <a href="#" className="font-heading text-4xl font-bold tracking-tighter text-white mb-6 block">
+                FAB<span className="text-secondary">JEWELS</span>
+              </a>
+              <p className="text-zinc-500 leading-relaxed mb-8">
+                Exquisite, high-fashion jewelry for the modern Nigerian woman. Lagos founded, globally inspired.
               </p>
-            </div>
-            
-            <div>
-              <h4 className="text-white font-bold mb-6 tracking-widest text-sm uppercase">Quick Links</h4>
-              <ul className="space-y-4">
-                <li><a href="#home" className="text-accent/60 hover:text-primary transition-colors text-sm">Home</a></li>
-                <li><a href="#features" className="text-accent/60 hover:text-primary transition-colors text-sm">Why Us</a></li>
-                <li><a href="#products" className="text-accent/60 hover:text-primary transition-colors text-sm">Shop Collections</a></li>
-                <li><a href="#about" className="text-accent/60 hover:text-primary transition-colors text-sm">Our Story</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-white font-bold mb-6 tracking-widest text-sm uppercase">Customer Care</h4>
-              <ul className="space-y-4">
-                <li><a href="#contact" className="text-accent/60 hover:text-primary transition-colors text-sm">Shipping Policy</a></li>
-                <li><a href="#contact" className="text-accent/60 hover:text-primary transition-colors text-sm">Wholesale Inquiries</a></li>
-                <li><a href="#contact" className="text-accent/60 hover:text-primary transition-colors text-sm">Care Guide</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-white font-bold mb-6 tracking-widest text-sm uppercase">Connect</h4>
               <div className="flex gap-4">
-                <a href="https://instagram.com/fabjewels_official" target="_blank" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-secondary transition-all">
+                <a href="https://instagram.com/fabjewels_official" className="p-2 border border-white/10 rounded-full hover:border-secondary hover:text-secondary transition-all">
                   <Instagram size={20} />
                 </a>
-                <a href="https://wa.me/2349162436228" target="_blank" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-secondary transition-all">
-                  <Phone size={20} />
-                </a>
-                <a href="mailto:fab_jewels013@yahoo.com" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-secondary transition-all">
-                  <Mail size={20} />
+                <a href="https://wa.me/2349162436228" className="p-2 border border-white/10 rounded-full hover:border-secondary hover:text-secondary transition-all">
+                  <MessageSquare size={20} />
                 </a>
               </div>
+            </div>
+            
+            <div className="hidden md:block" />
+
+            <div>
+              <h4 className="font-bold uppercase tracking-widest text-sm text-secondary mb-8">Quick Links</h4>
+              <ul className="space-y-4">
+                <li><a href="#home" className="text-zinc-500 hover:text-white transition-colors">Home</a></li>
+                <li><a href="#about" className="text-zinc-500 hover:text-white transition-colors">Vision</a></li>
+                <li><a href="#products" className="text-zinc-500 hover:text-white transition-colors">Collections</a></li>
+                <li><a href="#contact" className="text-zinc-500 hover:text-white transition-colors">Contact</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold uppercase tracking-widest text-sm text-secondary mb-8">Business Info</h4>
+              <ul className="space-y-4 text-zinc-500">
+                <li className="flex items-start gap-3">
+                  <MapPin size={18} className="text-zinc-600 mt-1 shrink-0" />
+                  <span>1 Chris Akinro, Lekki, Lagos</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Clock size={18} className="text-zinc-600 mt-1 shrink-0" />
+                  <span>Mon-Sat: 10am - 6pm</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Phone size={18} className="text-zinc-600 mt-1 shrink-0" />
+                  <span>09162436228</span>
+                </li>
+              </ul>
             </div>
           </div>
 
           <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-accent/30 text-xs tracking-widest">
-              &copy; {new Date().getFullYear()} FABJEWELS NIGERIA. ALL RIGHTS RESERVED.
+            <p className="text-zinc-600 text-sm">
+              &copy; {new Date().getFullYear()} FabJewels Nigeria. All rights reserved.
             </p>
-            <div className="flex items-center gap-2 text-accent/30 text-xs tracking-widest">
-              <Star size={12} className="text-primary" /> BUILT FOR NIGERIAN ROYALTY
+            <div className="flex gap-8 text-zinc-600 text-xs font-bold uppercase tracking-tighter">
+              <a href="#" className="hover:text-white">Privacy Policy</a>
+              <a href="#" className="hover:text-white">Terms of Service</a>
+              <a href="#" className="hover:text-white">Return Policy</a>
             </div>
           </div>
         </div>
